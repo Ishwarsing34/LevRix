@@ -4,6 +4,28 @@
 
 Levrix is a real-time leveraged BTC trading platform: go long or short with up to 100x leverage, set take-profit and stop-loss, and let the engine auto-liquidate under-margined positions. Built with Node.js, Express, Redis Streams, PostgreSQL and a Next.js frontend.
 
+**Live demo:** https://levrix-one.vercel.app
+
+## Screenshots
+
+### Trading dashboard
+
+Live BTC/USDC candlestick chart, real-time bid/ask ticker, the order panel with leverage, take-profit and stop-loss, and open positions with live PnL.
+
+![Levrix trading dashboard, light mode](docs/screenshots/marketplace-light.png)
+
+![Levrix trading dashboard, dark mode](docs/screenshots/marketplace-dark.png)
+
+### Home
+
+| Light | Dark |
+| --- | --- |
+| ![Levrix home page, light mode](docs/screenshots/home-light.png) | ![Levrix home page, dark mode](docs/screenshots/home-dark.png) |
+
+### Light and dark mode
+
+Every page has light and dark themes. Use the sun/moon button in the header to switch. The first visit follows your system setting, and your choice is saved in the browser.
+
 ## Monorepo Structure
 
 This project uses [Turborepo](https://turbo.build/) for monorepo management and includes:

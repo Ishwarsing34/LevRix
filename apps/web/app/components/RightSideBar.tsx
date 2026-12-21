@@ -7,7 +7,7 @@ import { useGetBalances } from "../hooks/useBalance";
 const getSliderStyle = (selectedIndex: number) => {
     const percentage = (selectedIndex / 4) * 100;
     return {
-        background: `linear-gradient(to right, #000000 0%, #000000 ${percentage}%, #e5e5e5 ${percentage}%, #e5e5e5 100%)`,
+        background: `linear-gradient(to right, var(--color-black) 0%, var(--color-black) ${percentage}%, var(--color-gray-200) ${percentage}%, var(--color-gray-200) 100%)`,
         outline: 'none',
         WebkitAppearance: 'none' as const,
         MozAppearance: 'none' as const,
@@ -207,7 +207,7 @@ const RightSideBar: React.FC<RightSideBarProps> = ({ selectedSymbol }) => {
             </div>
 
             {isMobileTradeOpen && (
-                <div className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-50">
+                <div className="md:hidden fixed inset-0 bg-black bg-opacity-50 dark:bg-[rgb(0_0_0)] z-50">
                     <div className="absolute bottom-0 left-0 right-0 bg-white rounded-t-lg max-h-[80vh] overflow-hidden">
                         <div className="p-4 border-b border-gray-300 bg-white flex justify-between items-center">
                             <h2 className="text-lg font-semibold text-black font-ibm-plex-mono">

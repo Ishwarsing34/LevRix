@@ -21,6 +21,26 @@ import RightSideBar from "../components/RightSideBar";
 import OrdersSection from "../components/OrdersSection";
 import DepositModal from "../components/DepositModal";
 import Logo from "../components/Logo";
+import ThemeToggle from "../components/ThemeToggle";
+import { useTheme, type Theme } from "../hooks/useTheme";
+
+const chartThemeOptions = (theme: Theme) => {
+  const dark = theme === "dark";
+  const lineColor = dark ? "#262b33" : "#e5e7eb";
+  const borderColor = dark ? "#353b45" : "#d1d5db";
+  return {
+    layout: {
+      background: { color: dark ? "#0b0d10" : "#ffffff" },
+      textColor: dark ? "#c3c8cf" : "#374151",
+    },
+    grid: {
+      vertLines: { color: lineColor },
+      horzLines: { color: lineColor },
+    },
+    timeScale: { borderColor },
+    rightPriceScale: { borderColor },
+  };
+};
 
 const Marketplace = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -30,6 +50,9 @@ const Marketplace = () => {
   const [selectedInterval, setSelectedInterval] = useState("1m");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDepositModalOpen, setIsDepositModalOpen] = useState(false);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
 
   const { data: balanceData, isLoading: balanceLoading } = useGetBalances();
 
@@ -48,6 +71,10 @@ const Marketplace = () => {
     0,
     "BTC_USDC"
   );
+
+  useEffect(() => {
+    chartRef.current?.applyOptions(chartThemeOptions(theme));
+  }, [theme]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -69,21 +96,13 @@ const Marketplace = () => {
       const containerWidth = Math.max(rect.width - 20, 600);
       const containerHeight = Math.max(rect.height - 20, 400);
 
+      const themeOptions = chartThemeOptions(themeRef.current);
       const chart = createChart(containerRef.current, {
         width: containerWidth,
         height: containerHeight,
-        layout: {
-          background: { color: "#ffffff" },
-          textColor: "#374151",
-          fontSize: 12,
-        },
+        ...themeOptions,
+        layout: { ...themeOptions.layout, fontSize: 12 },
         crosshair: { mode: CrosshairMode.Normal },
-        grid: {
-          vertLines: { color: "#e5e7eb" },
-          horzLines: { color: "#e5e7eb" },
-        },
-        timeScale: { borderColor: "#d1d5db" },
-        rightPriceScale: { borderColor: "#d1d5db" },
         handleScroll: {
           mouseWheel: true,
           pressedMouseMove: true,
@@ -189,8 +208,10 @@ const Marketplace = () => {
               </h1>
             </Link>
 
+            <div className="md:hidden flex items-center gap-2">
+            <ThemeToggle />
             <button
-              className="md:hidden p-2 text-gray-600 hover:text-black"
+              className="p-2 text-gray-600 hover:text-black"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <svg
@@ -207,6 +228,7 @@ const Marketplace = () => {
                 />
               </svg>
             </button>
+            </div>
           </div>
 
           <div className="hidden md:flex md:items-center md:justify-between">
@@ -256,6 +278,7 @@ const Marketplace = () => {
             </div>
 
             <div className="flex items-center gap-4 lg:gap-6">
+              <ThemeToggle />
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-600">Balance:</span>
                 <span className="text-lg font-semibold text-black font-ibm-plex-mono">
@@ -312,8 +335,8 @@ const Marketplace = () => {
 
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-400">Balance:</span>
-                  <span className="text-lg font-semibold text-white font-ibm-plex-mono">
+                  <span className="text-sm text-gray-600">Balance:</span>
+                  <span className="text-lg font-semibold text-black font-ibm-plex-mono">
                     {balanceLoading
                       ? "Loading..."
                       : `$${totalBalance.toLocaleString()}`}
@@ -332,7 +355,7 @@ const Marketplace = () => {
                 <div className="pt-2">
                   <button
                     onClick={() => setIsDepositModalOpen(true)}
-                    className="w-full text-white text-sm px-4 py-3 rounded-4xl font-medium transition-colors hover:bg-gray-800"
+                    className="w-full bg-black text-white text-sm px-4 py-3 rounded-4xl font-medium transition-colors hover:bg-gray-800"
                   >
                     Deposit
                   </button>
@@ -390,12 +413,7 @@ const Marketplace = () => {
                   )}
                   <div
                     ref={containerRef}
-                    className="w-full h-full"
-                    style={{
-                      border: "2px solid #e5e7eb",
-                      borderRadius: "8px",
-                      backgroundColor: "#ffffff",
-                    }}
+                    className="w-full h-full border-2 border-gray-200 rounded-lg bg-white"
                   />
                 </div>
               </Panel>

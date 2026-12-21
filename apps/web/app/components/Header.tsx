@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "../hooks/useAuth";
 import { useRouter, usePathname } from "next/navigation";
 
@@ -47,6 +48,7 @@ const Header = () => {
         </nav>
 
         <div className="flex items-center space-x-4">
+          <ThemeToggle />
           {isAuthenticated ? (
             <button
               onClick={() => logoutMutation.mutate()}
