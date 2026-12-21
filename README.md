@@ -240,3 +240,19 @@ This project uses Turborepo for efficient monorepo development:
 - `pnpm run lint` - Lint all packages
 - `pnpm run check-types` - Type check all packages
 - `pnpm run format` - Format code with Prettier
+
+## Deployment
+
+The backend can run as a single service: `pnpm run build:backend` builds the API, engine and price poller, and `pnpm run start:backend` runs all three together (`scripts/start-backend.js`).
+
+**Backend service** (e.g. a Render web service, health check `/health`):
+
+- Build: `corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm run build:backend`
+- Start: `pnpm run start:backend`
+- Env: `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET`, `CORS_ORIGINS`, `NODE_ENV=production`
+
+**Web app** (e.g. Vercel, root directory `apps/web`):
+
+- Env: `NEXT_PUBLIC_API_URL=/api` and `API_PROXY_TARGET=<backend URL>`. Requests to `/api/*` are proxied to the backend through the web app's domain, so the login cookie is first-party.
+
+Run `npx prisma migrate deploy` in `packages/prisma` against the production database before the first deploy.

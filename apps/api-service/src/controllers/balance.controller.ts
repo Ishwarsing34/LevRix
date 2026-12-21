@@ -105,6 +105,7 @@ export const depositBalance = async (req: Request, res: Response) => {
 
     await redis.xadd(
         "engine-stream",
+        "MAXLEN", "~", 10000,
         "*",
         "data",
         JSON.stringify({

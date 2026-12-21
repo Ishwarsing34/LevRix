@@ -252,6 +252,7 @@ async function processOrderLiquidation(
 
   await client.xadd(
     CALLBACK_QUEUE,
+    "MAXLEN", "~", 10000,
     "*",
     "id", order.id,
     "status", "closed",
@@ -384,14 +385,14 @@ async function engine() {
             const lev = safeNum(leverage, 1);
             if (!userId || !asset || !side || !orderId || !Number.isFinite(q) || q <= 0) {
               console.log("missing/invalid fields", { orderId, userId, asset, q, side });
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId || "unknown", "status", "invalid_order")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId || "unknown", "status", "invalid_order")
                 .catch(err => console.error("Failed to send invalid_order:", err));
               break;
             }
 
             if (open_orders.some(o => o.id === orderId)) {
               console.log(`[ENGINE] Duplicate create-order ${orderId} ignored`);
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId, "status", "created")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId, "status", "created")
                 .catch(err => console.error("Failed to send created callback:", err));
               break;
             }
@@ -400,7 +401,7 @@ async function engine() {
             const askPrice = askPrices[asset];
             if (!bidPrice || !askPrice) {
               console.log("no price available", { orderId, asset, availablePrices: Object.keys(bidPrices) });
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId, "status", "no_price")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId, "status", "no_price")
                 .catch(err => console.error("Failed to send no_price:", err));
               break;
             }
@@ -461,11 +462,11 @@ async function engine() {
                 createdAt: new Date(order.createdAt).toISOString()
               });
 
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId, "status", "created")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId, "status", "created")
                 .catch(err => console.error("Failed to send created callback:", err));
             } else {
               console.log("Insufficient balance", { orderId, userId, requiredMargin, usdc });
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId, "status", "insufficient_balance")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId, "status", "insufficient_balance")
                 .catch(err => console.error("Failed to send insufficient_balance:", err));
             }
             break;
@@ -475,14 +476,14 @@ async function engine() {
             console.log(`[ENGINE] Processing close-order:`, payload);
             const { orderId, userId, closeReason, pnl } = payload ?? {};
             if (!orderId || !userId) {
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId || "unknown", "status", "invalid_close_request")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId || "unknown", "status", "invalid_close_request")
                 .catch(err => console.error("Failed to send invalid_close_request:", err));
               break;
             }
 
             const idx = open_orders.findIndex(o => o.id === orderId && o.userId === userId);
             if (idx === -1 || closingOrders.has(orderId)) {
-              await client.xadd(CALLBACK_QUEUE, "*", "id", orderId, "status", "order_not_found")
+              await client.xadd(CALLBACK_QUEUE, "MAXLEN", "~", 10000, "*", "id", orderId, "status", "order_not_found")
                 .catch(err => console.error("Failed to send order_not_found:", err));
               break;
             }
@@ -536,6 +537,7 @@ async function engine() {
 
             await client.xadd(
               CALLBACK_QUEUE,
+              "MAXLEN", "~", 10000,
               "*",
               "id", orderId,
               "status", "closed",

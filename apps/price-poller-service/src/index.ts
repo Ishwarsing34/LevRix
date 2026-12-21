@@ -30,6 +30,7 @@ function connect() {
       const data = JSON.parse(message.toString());
       await redis.xadd(
         "engine-stream",
+        "MAXLEN", "~", 10000,
         "*",
         "data",
         JSON.stringify({ kind: "price-update", payload: data })
