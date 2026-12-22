@@ -5,9 +5,9 @@ export type Theme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "levrix-theme";
 
-// Runs inline in <head> before first paint (see layout.tsx) so the saved or system
-// theme is applied without a flash of the wrong colors.
-export const themeInitScript = `(function(){try{var t=localStorage.getItem("${THEME_STORAGE_KEY}");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.classList.toggle("dark",t==="dark")}catch(e){}})();`;
+// Runs inline in <head> before first paint (see layout.tsx) so a saved dark
+// theme is applied without a flash of the wrong colors. Light is the default.
+export const themeInitScript = `(function(){try{document.documentElement.classList.toggle("dark",localStorage.getItem("${THEME_STORAGE_KEY}")==="dark")}catch(e){}})();`;
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);

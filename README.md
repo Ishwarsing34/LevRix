@@ -24,7 +24,7 @@ Live BTC/USDC candlestick chart, real-time bid/ask ticker, the order panel with 
 
 ### Light and dark mode
 
-Every page has light and dark themes. Use the sun/moon button in the header to switch. The first visit follows your system setting, and your choice is saved in the browser.
+Every page has light and dark themes. Use the sun/moon button in the header to switch. Light is the default, and your choice is saved in the browser.
 
 ## Monorepo Structure
 
